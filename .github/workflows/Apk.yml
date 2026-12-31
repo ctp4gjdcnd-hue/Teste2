@@ -1,0 +1,2598 @@
+
+name: Gerar APK
+
+on: [push, workflow_dispatch]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Criar projeto
+        run: |
+          mkdir -p app/src/main/java/com/busca/tv app/src/main/res/drawable app/src/main/res/layout app/src/main/res/values
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          EOF
+
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+          }
+          EOF
+
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+
+          android {
+              namespace 'com.busca.tv'
+              compileSdk 34
+
+              defaultConfig {
+                  applicationId 'com.busca.tv'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 2
+                  versionName '2.0'
+              }
+          }
+          EOF
+
+          cat > app/src/main/res/drawable/engrenagem.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="28dp"
+              android:height="28dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:pathData="M9.38,5.18 L9.82,2.55 L14.18,2.55 L14.62,5.18 A7.3,7.3 0 0 1 16.59,6.33 L19.09,5.38 L21.28,9.16 L19.21,10.86 A7.3,7.3 0 0 1 19.21,13.14 L21.28,14.84 L19.09,18.62 L16.59,17.67 A7.3,7.3 0 0 1 14.62,18.82 L14.18,21.45 L9.82,21.45 L9.38,18.82 A7.3,7.3 0 0 1 7.41,17.67 L4.91,18.62 L2.72,14.84 L4.79,13.14 A7.3,7.3 0 0 1 4.79,10.86 L2.72,9.16 L4.91,5.38 L7.41,6.33 A7.3,7.3 0 0 1 9.38,5.18 Z"
+                  android:strokeColor="#EDEDED"
+                  android:strokeWidth="1.7"
+                  android:fillColor="#00000000"/>
+              <path
+                  android:pathData="M12,9 A3,3 0 1 1 11.99,9 Z"
+                  android:strokeColor="#EDEDED"
+                  android:strokeWidth="1.7"
+                  android:fillColor="#00000000"/>
+          </vector>
+          EOF
+
+          cat > app/src/main/res/drawable/redondo.xml <<'EOF'
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_focused="true">
+                  <shape android:shape="oval">
+                      <solid android:color="#3A3A3C"/>
+                      <stroke android:width="3dp" android:color="#FFFFFF"/>
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="oval">
+                      <solid android:color="#242424"/>
+                      <stroke android:width="1dp" android:color="#4A4A4A"/>
+                  </shape>
+              </item>
+          </selector>
+          EOF
+
+          cat > app/src/main/res/drawable/campo.xml <<'EOF'
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_focused="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#202020"/>
+                      <stroke android:width="3dp" android:color="#0A84FF"/>
+                      <corners android:radius="28dp"/>
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#1C1C1E"/>
+                      <stroke android:width="1dp" android:color="#3A3A3C"/>
+                      <corners android:radius="28dp"/>
+                  </shape>
+              </item>
+          </selector>
+          EOF
+
+          cat > app/src/main/res/drawable/cartao.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#1C1C1E"/>
+              <corners android:radius="18dp"/>
+          </shape>
+          EOF
+
+          cat > app/src/main/res/drawable/foco.xml <<'EOF'
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_focused="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#330A84FF"/>
+                      <stroke android:width="3dp" android:color="#0A84FF"/>
+                      <corners android:radius="18dp"/>
+                  </shape>
+              </item>
+              <item><color android:color="#00000000"/></item>
+          </selector>
+          EOF
+
+          cat > app/src/main/res/drawable/banner.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#000000"/>
+              <size android:width="320dp" android:height="180dp"/>
+          </shape>
+          EOF
+
+          cat > app/src/main/res/layout/item.xml <<'EOF'
+          <TextView xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@android:id/text1"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:minHeight="60dp"
+              android:gravity="center_vertical"
+              android:paddingLeft="24dp"
+              android:paddingRight="24dp"
+              android:paddingTop="12dp"
+              android:paddingBottom="12dp"
+              android:textSize="19sp"
+              android:textColor="#FFFFFF"
+              android:background="@drawable/cartao"/>
+          EOF
+
+          cat > app/src/main/res/values/styles.xml <<'EOF'
+          <resources>
+              <style name="Tema" parent="@android:style/Theme.Material.NoActionBar">
+                  <item name="android:windowBackground">@android:color/black</item>
+                  <item name="android:colorAccent">#0A84FF</item>
+                  <item name="android:fontFamily">sans</item>
+              </style>
+          </resources>
+          EOF
+
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-feature android:name="android.software.leanback" android:required="false"/>
+              <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+
+              <application
+                  android:label="Busca TV"
+                  android:icon="@drawable/banner"
+                  android:banner="@drawable/banner"
+                  android:usesCleartextTraffic="true"
+                  android:theme="@style/Tema">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="keyboard|keyboardHidden|orientation|screenSize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                          <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > app/src/main/java/com/busca/tv/MainActivity.java <<'EOF'
+          package com.busca.tv;
+
+          import android.app.*;
+          import android.content.*;
+          import android.graphics.Color;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.view.*;
+          import android.view.inputmethod.EditorInfo;
+          import android.view.inputmethod.InputMethodManager;
+          import android.webkit.*;
+          import android.widget.*;
+
+          import java.io.*;
+          import java.net.*;
+          import java.util.*;
+          import java.util.regex.*;
+
+          import org.json.*;
+
+          public class MainActivity extends Activity {
+
+              EditText campo;
+              TextView status;
+              ArrayAdapter<String> lista;
+
+              final List<String> nomes = new ArrayList<>();
+              final Map<String, JSONObject> meus = new HashMap<>();
+              final Set<String> diretos = new HashSet<>();
+
+              int busca = 0;
+              String alvoAtual = "";
+              String aviso = "";
+              ServerSocket servidor;
+
+              static final String SITE = "https://www.tokyvideo.com";
+
+              int dp(int v) {
+                  return Math.round(v * getResources().getDisplayMetrics().density);
+              }
+
+              SharedPreferences config() {
+                  return getSharedPreferences("config", 0);
+              }
+
+              String canais() {
+                  return config().getString("canais", "user-1524866, user-1495842");
+              }
+
+              String complemento() {
+                  return config().getString("complemento", "tokyvideo");
+              }
+
+              @Override
+              public void onCreate(Bundle b) {
+                  super.onCreate(b);
+
+                  LinearLayout tela = new LinearLayout(this);
+                  tela.setOrientation(LinearLayout.VERTICAL);
+                  tela.setGravity(Gravity.CENTER_HORIZONTAL);
+                  tela.setPadding(dp(48), dp(24), dp(48), dp(24));
+                  tela.setBackgroundColor(Color.BLACK);
+
+                  FrameLayout topo = new FrameLayout(this);
+                  ImageButton cfg = new ImageButton(this);
+                  cfg.setImageResource(R.drawable.engrenagem);
+                  cfg.setBackgroundResource(R.drawable.redondo);
+                  cfg.setContentDescription("Configurações");
+                  cfg.setOnClickListener(v -> configurar());
+
+                  FrameLayout.LayoutParams pc = new FrameLayout.LayoutParams(
+                      dp(56), dp(56), Gravity.RIGHT | Gravity.TOP
+                  );
+
+                  topo.addView(cfg, pc);
+                  tela.addView(topo, new LinearLayout.LayoutParams(-1, dp(64)));
+
+                  campo = new EditText(this);
+                  campo.setHint("Buscar filme ou série");
+                  campo.setSingleLine(true);
+                  campo.setTextColor(Color.WHITE);
+                  campo.setHintTextColor(0xff8e8e93);
+                  campo.setTextSize(18);
+                  campo.setPadding(dp(24), dp(8), dp(24), dp(8));
+                  campo.setBackgroundResource(R.drawable.campo);
+                  campo.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+
+                  campo.setOnEditorActionListener((v, action, event) -> {
+                      buscar();
+                      return true;
+                  });
+
+                  LinearLayout.LayoutParams pe = new LinearLayout.LayoutParams(-1, dp(60));
+                  pe.setMargins(dp(30), dp(40), dp(30), dp(16));
+                  tela.addView(campo, pe);
+
+                  status = new TextView(this);
+                  status.setTextColor(0xff8e8e93);
+                  status.setGravity(Gravity.CENTER);
+                  status.setTextSize(14);
+                  status.setPadding(dp(8), dp(12), dp(8), dp(12));
+                  tela.addView(status, new LinearLayout.LayoutParams(-1, -2));
+
+                  ListView lv = new ListView(this);
+                  lv.setDivider(new android.graphics.drawable.ColorDrawable(0));
+                  lv.setDividerHeight(dp(10));
+                  lv.setSelector(R.drawable.foco);
+                  lv.setDrawSelectorOnTop(true);
+
+                  lista = new ArrayAdapter<>(this, R.layout.item, new ArrayList<>());
+                  lv.setAdapter(lista);
+                  lv.setOnItemClickListener((p, v, i, id) -> selecionar(i));
+
+                  tela.addView(lv, new LinearLayout.LayoutParams(-1, 0, 1));
+                  setContentView(tela);
+              }
+
+              void esconderTeclado() {
+                  try {
+                      InputMethodManager im = (InputMethodManager)
+                          getSystemService(INPUT_METHOD_SERVICE);
+                      im.hideSoftInputFromWindow(campo.getWindowToken(), 0);
+                      campo.clearFocus();
+                  } catch (Exception ignored) {}
+              }
+
+              @Override
+              public boolean dispatchKeyEvent(KeyEvent event) {
+                  if (event.getKeyCode() == KeyEvent.KEYCODE_BACK &&
+                      event.getAction() == KeyEvent.ACTION_UP) {
+                      if (campo != null && campo.hasFocus()) {
+                          esconderTeclado();
+                          return true;
+                      }
+                  }
+                  return super.dispatchKeyEvent(event);
+              }
+
+              void selecionar(int i) {
+                  if (i < 0 || i >= nomes.size()) return;
+
+                  String nome = nomes.get(i);
+                  alvoAtual = nome;
+
+                  if (nome.startsWith(SITE)) {
+                      tocarPagina(nome);
+                      return;
+                  }
+
+                  if (nome.startsWith("google:")) {
+                      google(nome.substring(7));
+                      return;
+                  }
+
+                  if (nome.startsWith("canais:")) {
+                      googleCanais(nome.substring(7));
+                      return;
+                  }
+
+                  JSONObject f = meus.get(nome);
+
+                  if (f != null) {
+                      tocar(f.optString("video"), f.optString("legenda"));
+                      return;
+                  }
+
+                  campo.setText(nome.replaceAll(" \\(.*\\)", ""));
+                  buscar();
+              }
+
+              void configurar() {
+                  LinearLayout l = new LinearLayout(this);
+                  l.setOrientation(LinearLayout.VERTICAL);
+                  l.setPadding(dp(24), dp(12), dp(24), dp(12));
+
+                  TextView a = new TextView(this);
+                  a.setText("Canais preferidos (separados por vírgula)");
+                  a.setTextColor(Color.WHITE);
+
+                  EditText c = new EditText(this);
+                  c.setSingleLine(true);
+                  c.setText(canais());
+
+                  TextView b = new TextView(this);
+                  b.setText("Complemento da pesquisa");
+                  b.setTextColor(Color.WHITE);
+
+                  EditText g = new EditText(this);
+                  g.setSingleLine(true);
+                  g.setText(complemento());
+
+                  l.addView(a);
+                  l.addView(c);
+                  l.addView(b);
+                  l.addView(g);
+
+                  new AlertDialog.Builder(this)
+                      .setTitle("Configurações")
+                      .setView(l)
+                      .setPositiveButton("Salvar", (d, i) -> {
+                          config().edit()
+                              .putString("canais", c.getText().toString().trim())
+                              .putString("complemento", g.getText().toString().trim())
+                              .apply();
+                      })
+                      .setNegativeButton("Cancelar", null)
+                      .show();
+              }
+
+              static String normalizar(String x) {
+                  x = java.text.Normalizer.normalize(
+                      x, java.text.Normalizer.Form.NFD
+                  ).replaceAll("\\p{M}", "");
+
+                  x = x.toLowerCase(Locale.ROOT);
+
+                  x = x.replaceAll(
+                      "(?i)(?:temporada|season|t)\\s*0*(\\d+)\\s*[-._ ]*"
+                      + "(?:epis[oó]dio|episode|ep|e)\\s*0*(\\d+)",
+                      " t$1 e$2 "
+                  );
+
+                  return x.replaceAll("[^a-z0-9]+", " ")
+                      .replaceAll("\\s+", " ").trim();
+              }
+
+              static int diferenca(String a, String b) {
+                  int[] ant = new int[b.length() + 1];
+
+                  for (int j = 0; j <= b.length(); j++) ant[j] = j;
+
+                  for (int i = 1; i <= a.length(); i++) {
+                      int[] atual = new int[b.length() + 1];
+                      atual[0] = i;
+
+                      for (int j = 1; j <= b.length(); j++) {
+                          int custo = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+                          atual[j] = Math.min(
+                              Math.min(atual[j - 1] + 1, ant[j] + 1),
+                              ant[j - 1] + custo
+                          );
+                      }
+
+                      ant = atual;
+                  }
+
+                  return ant[b.length()];
+              }
+
+              static boolean parecido(String nome, String titulo) {
+                  String q = normalizar(nome);
+                  String t = normalizar(titulo);
+
+                  if (q.isEmpty() || t.isEmpty()) return false;
+                  if (q.equals(t)) return true;
+                  if ((" " + t + " ").contains(" " + q + " ")) return true;
+
+                  String[] palavras = t.split(" ");
+
+                  for (String p : q.split(" ")) {
+                      if (p.matches("o|a|os|as|de|do|da|e|the")) continue;
+
+                      boolean achou = false;
+                      int folga = p.length() < 4 ? 0 : p.length() < 8 ? 1 : 2;
+
+                      for (String w : palavras) {
+                          if (w.equals(p) || (folga > 0 && diferenca(p, w) <= folga)) {
+                              achou = true;
+                              break;
+                          }
+                      }
+
+                      if (!achou) return false;
+                  }
+
+                  return true;
+              }
+
+              static String baixar(String url) throws Exception {
+                  HttpURLConnection c = (HttpURLConnection)
+                      new URL(url).openConnection();
+
+                  c.setConnectTimeout(10000);
+                  c.setReadTimeout(12000);
+                  c.setRequestProperty(
+                      "User-Agent",
+                      "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120 Safari/537.36"
+                  );
+
+                  try {
+                      InputStream in = c.getInputStream();
+                      ByteArrayOutputStream out = new ByteArrayOutputStream();
+                      byte[] buffer = new byte[8192];
+                      int n;
+
+                      while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
+
+                      return out.toString("UTF-8");
+                  } finally {
+                      c.disconnect();
+                  }
+              }
+
+              static String pagina(String url) throws Exception {
+                  return baixar(url);
+              }
+
+              static void colher(String html, String nome, Map<String, String> achados) {
+                  Matcher m = Pattern.compile(
+                      "(?is)<a\\b([^>]*?href\\s*=\\s*[\"']([^\"']*/video/[^\"'?#]+)[^>]*)>(.*?)</a>"
+                  ).matcher(html);
+
+                  while (m.find()) {
+                      String url = m.group(2);
+                      if (url.startsWith("/")) url = SITE + url;
+                      if (!url.startsWith(SITE)) continue;
+
+                      Matcher t = Pattern.compile(
+                          "(?i)\\btitle\\s*=\\s*[\"']([^\"']+)"
+                      ).matcher(m.group(1));
+
+                      String titulo = t.find()
+                          ? t.group(1)
+                          : m.group(3).replaceAll("<[^>]+>", " ");
+
+                      titulo = android.text.Html.fromHtml(
+                          titulo,
+                          android.text.Html.FROM_HTML_MODE_LEGACY
+                      ).toString().replaceAll("\\s+", " ").trim();
+
+                      String slug = url.substring(url.lastIndexOf('/') + 1)
+                          .replace('-', ' ');
+
+                      if (titulo.isEmpty()) titulo = slug;
+
+                      if (parecido(nome, titulo) || parecido(nome, slug)) {
+                          achados.put(url, titulo);
+                      }
+                  }
+              }
+
+              int procurarCanais(String nome, Map<String, String> achados) {
+                  int falhas = 0;
+
+                  for (String canal : canais().split(",")) {
+                      String id = canal.trim();
+                      if (id.isEmpty()) continue;
+
+                      List<String> paginas = new ArrayList<>();
+                      paginas.add(SITE + "/user/" + Uri.encode(id) + "/videos");
+
+                      for (int i = 0; i < paginas.size() && i < 15; i++) {
+                          try {
+                              String html = pagina(paginas.get(i));
+                              colher(html, nome, achados);
+
+                              Matcher m = Pattern.compile(
+                                  "href\\s*=\\s*[\"']([^\"']*/user/"
+                                  + Pattern.quote(id)
+                                  + "/videos/\\d+[^\"']*)[\"']"
+                              ).matcher(html);
+
+                              while (m.find()) {
+                                  String u = m.group(1).replace("&amp;", "&");
+                                  if (u.startsWith("/")) u = SITE + u;
+
+                                  if (u.startsWith(SITE) && !paginas.contains(u)) {
+                                      paginas.add(u);
+                                  }
+                              }
+                          } catch (Exception e) {
+                              falhas++;
+                              break;
+                          }
+                      }
+                  }
+
+                  return falhas;
+              }
+
+              void google(String nome) {
+                  navegar("https://www.google.com/search?tbm=vid&q="
+                      + Uri.encode((nome + " " + complemento()).trim()));
+              }
+
+              void googleCanais(String nome) {
+                  StringBuilder ids = new StringBuilder();
+
+                  for (String c : canais().split(",")) {
+                      if (c.trim().isEmpty()) continue;
+                      if (ids.length() > 0) ids.append(" OR ");
+                      ids.append('"').append(c.trim()).append('"');
+                  }
+
+                  navegar("https://www.google.com/search?q="
+                      + Uri.encode("site:tokyvideo.com (" + ids + ") " + nome));
+              }
+
+              static List<JSONObject> itens(String texto) throws Exception {
+                  List<JSONObject> r = new ArrayList<>();
+
+                  if (texto.trim().startsWith("[")) {
+                      JSONArray a = new JSONArray(texto);
+                      for (int i = 0; i < a.length(); i++) r.add(a.getJSONObject(i));
+                      return r;
+                  }
+
+                  String titulo = null;
+
+                  for (String l : texto.split("\\r?\\n")) {
+                      l = l.trim();
+
+                      if (l.startsWith("#EXTINF")) {
+                          titulo = l.substring(l.lastIndexOf(',') + 1).trim();
+                      } else if (titulo != null && l.startsWith("http")) {
+                          r.add(new JSONObject()
+                              .put("titulo", titulo)
+                              .put("video", l));
+                          titulo = null;
+                      }
+                  }
+
+                  return r;
+              }
+
+              void link(String url) {
+                  String p = String.valueOf(Uri.parse(url).getPath()).toLowerCase(Locale.ROOT);
+
+                  if (p.endsWith(".mp4") || p.endsWith(".webm") || p.endsWith(".m3u8")) {
+                      alvoAtual = "";
+                      tocar(url, "");
+                  } else if (p.endsWith(".json") || p.endsWith(".m3u")) {
+                      getSharedPreferences("fontes", 0).edit()
+                          .putBoolean(url, true).apply();
+                      status.setText("Fonte adicionada.");
+                  } else {
+                      navegar(url);
+                  }
+              }
+
+              static String videoDaPagina(String html) {
+                  String[] padroes = {
+                      "<(?:video|source)\\b[^>]*?\\ssrc\\s*=\\s*[\"']([^\"']+)",
+                      "property\\s*=\\s*[\"']og:video(?::url|:secure_url)?[\"'][^>]*?content\\s*=\\s*[\"']([^\"']+)",
+                      "\"contentUrl\"\\s*:\\s*\"([^\"]+)"
+                  };
+
+                  for (String p : padroes) {
+                      Matcher m = Pattern.compile(p, Pattern.CASE_INSENSITIVE).matcher(html);
+
+                      while (m.find()) {
+                          String u = m.group(1)
+                              .replace("&amp;", "&")
+                              .replace("\\/", "/");
+
+                          if (u.startsWith("//")) u = "https:" + u;
+
+                          String path = String.valueOf(Uri.parse(u).getPath()).toLowerCase(Locale.ROOT);
+
+                          if (u.startsWith("http") &&
+                              (path.endsWith(".mp4") ||
+                               path.endsWith(".webm") ||
+                               path.endsWith(".m3u8"))) {
+                              return u;
+                          }
+                      }
+                  }
+
+                  return null;
+              }
+
+              void tocarPagina(String url) {
+                  status.setText("Abrindo vídeo...");
+                  final int atual = ++busca;
+
+                  new Thread(() -> {
+                      String achado = null;
+
+                      try {
+                          achado = videoDaPagina(pagina(url));
+                      } catch (Exception ignored) {}
+
+                      final String video = achado;
+
+                      runOnUiThread(() -> {
+                          if (atual != busca || isFinishing()) return;
+
+                          if (video != null) {
+                              alvoAtual = "";
+                              tocar(video, "");
+                          } else {
+                              status.setText("Abrindo player interno do site.");
+                              navegar(url);
+                          }
+                      });
+                  }).start();
+              }
+
+              void abrir(String url) {
+                  navegar(url);
+              }
+
+              static final String[] ANUNCIOS = {
+                  "doubleclick.net",
+                  "googlesyndication.com",
+                  "googleadservices.com",
+                  "adservice.google.com",
+                  "amazon-adsystem.com",
+                  "adnxs.com",
+                  "taboola.com",
+                  "outbrain.com",
+                  "popads.net",
+                  "popcash.net",
+                  "propellerads.com",
+                  "adsterra.com",
+                  "exoclick.com",
+                  "criteo.com"
+              };
+
+              static boolean anuncio(Uri u) {
+                  String h = u.getHost();
+                  if (h == null) return false;
+
+                  for (String d : ANUNCIOS) {
+                      if (h.equals(d) || h.endsWith("." + d)) return true;
+                  }
+
+                  return false;
+              }
+
+              void navegar(String url) {
+                  Dialog d = new Dialog(
+                      this,
+                      android.R.style.Theme_Black_NoTitleBar_Fullscreen
+                  );
+
+                  LinearLayout layout = new LinearLayout(this);
+                  layout.setOrientation(LinearLayout.VERTICAL);
+                  layout.setBackgroundColor(Color.BLACK);
+
+                  LinearLayout barra = new LinearLayout(this);
+                  barra.setGravity(Gravity.CENTER_VERTICAL);
+
+                  Button voltar = new Button(this);
+                  voltar.setText("Voltar");
+                  voltar.setOnClickListener(v -> {
+                      WebView w = (WebView) layout.getChildAt(1);
+                      if (w.canGoBack()) w.goBack();
+                      else d.dismiss();
+                  });
+
+                  Button assistir = new Button(this);
+                  assistir.setText("Assistir vídeo");
+                  barra.addView(voltar, new LinearLayout.LayoutParams(0, dp(48), 1));
+                  barra.addView(assistir, new LinearLayout.LayoutParams(0, dp(48), 1));
+
+                  WebView w = new WebView(this);
+                  w.setBackgroundColor(Color.BLACK);
+                  w.getSettings().setJavaScriptEnabled(true);
+                  w.getSettings().setDomStorageEnabled(true);
+                  w.getSettings().setMediaPlaybackRequiresUserGesture(false);
+                  w.getSettings().setLoadWithOverviewMode(true);
+                  w.getSettings().setUseWideViewPort(true);
+
+                  w.setWebChromeClient(new WebChromeClient());
+
+                  w.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public WebResourceResponse shouldInterceptRequest(
+                          WebView view,
+                          WebResourceRequest request
+                      ) {
+                          if (!anuncio(request.getUrl())) return null;
+
+                          return new WebResourceResponse(
+                              "text/plain",
+                              "utf-8",
+                              new ByteArrayInputStream(new byte[0])
+                          );
+                      }
+
+                      @Override
+                      public boolean shouldOverrideUrlLoading(
+                          WebView view,
+                          WebResourceRequest request
+                      ) {
+                          String scheme = request.getUrl().getScheme();
+
+                          return anuncio(request.getUrl()) ||
+                              !("http".equals(scheme) || "https".equals(scheme));
+                      }
+                  });
+
+                  assistir.setOnClickListener(v -> {
+                      w.evaluateJavascript(
+                          "(function(){"
+                          + "var v=document.querySelector('video');"
+                          + "if(v){v.play();return v.currentSrc||v.src||"
+                          + "(v.querySelector('source')||{}).src||'';}"
+                          + "var m=document.querySelector('meta[property=\"og:video\"]');"
+                          + "return m?m.content:'';"
+                          + "})()",
+                          resultado -> {
+                              try {
+                                  Object o = new JSONTokener(resultado).nextValue();
+                                  String video = o instanceof String ? (String)o : "";
+
+                                  if (video.startsWith("http")) {
+                                      String path = String.valueOf(Uri.parse(video).getPath()).toLowerCase(Locale.ROOT);
+
+                                      if (path.endsWith(".mp4") || path.endsWith(".webm") || path.endsWith(".m3u8")) {
+                                          d.dismiss();
+                                          alvoAtual = "";
+                                          tocar(video, "");
+                                          return;
+                                      }
+                                  }
+                              } catch (Exception ignored) {}
+
+                              Toast.makeText(
+                                  this,
+                                  "O site não disponibilizou um vídeo direto. Use o player da própria página.",
+                                  Toast.LENGTH_LONG
+                              ).show();
+                          }
+                      );
+                  });
+
+                  layout.addView(barra);
+                  layout.addView(w, new LinearLayout.LayoutParams(-1, 0, 1));
+
+                  d.setContentView(layout);
+
+                  d.setOnKeyListener((dialog, keyCode, event) -> {
+                      if (keyCode != KeyEvent.KEYCODE_BACK) return false;
+
+                      if (event.getAction() == KeyEvent.ACTION_UP) {
+                          if (w.canGoBack()) w.goBack();
+                          else d.dismiss();
+                      }
+
+                      return true;
+                  });
+
+                  d.setOnDismissListener(x -> w.destroy());
+
+                  d.show();
+                  w.loadUrl(url);
+              }
+
+              int duracaoOficial(String nome) {
+                  try {
+                      String api = "https://www.wikidata.org/w/api.php?format=json&";
+
+                      JSONArray r = new JSONObject(
+                          baixar(api + "action=wbsearchentities&language=pt&uselang=pt&type=item&limit=7&search="
+                              + Uri.encode(nome.replaceAll(" \\(.*\\)", "")))
+                      ).getJSONArray("search");
+
+                      for (int i = 0; i < r.length(); i++) {
+                          String id = r.getJSONObject(i).getString("id");
+
+                          JSONObject claims = new JSONObject(
+                              baixar(api + "action=wbgetclaims&property=P2047&entity=" + id)
+                          ).getJSONObject("claims");
+
+                          JSONArray c = claims.optJSONArray("P2047");
+
+                          if (c != null && c.length() > 0) {
+                              String amount = c.getJSONObject(0)
+                                  .getJSONObject("mainsnak")
+                                  .getJSONObject("datavalue")
+                                  .getJSONObject("value")
+                                  .getString("amount");
+
+                              return (int)Math.abs(Double.parseDouble(amount));
+                          }
+                      }
+                  } catch (Exception ignored) {}
+
+                  return 0;
+              }
+
+              static long ms(Matcher m, int g) {
+                  return ((Long.parseLong(m.group(g)) * 60
+                      + Long.parseLong(m.group(g + 1))) * 60
+                      + Long.parseLong(m.group(g + 2))) * 1000
+                      + Long.parseLong(m.group(g + 3));
+              }
+
+              void tocar(String url, String legenda) {
+                  if (url == null || url.trim().isEmpty()) {
+                      status.setText("Endereço de vídeo inválido.");
+                      return;
+                  }
+
+                  final List<long[]> tempos = new ArrayList<>();
+                  final List<String> falas = new ArrayList<>();
+                  final boolean[] ligada = {true};
+
+                  TextView texto = new TextView(this);
+                  texto.setTextSize(24);
+                  texto.setTextColor(Color.WHITE);
+                  texto.setGravity(Gravity.CENTER);
+                  texto.setShadowLayer(6, 0, 0, Color.BLACK);
+
+                  Dialog d = new Dialog(
+                      this,
+                      android.R.style.Theme_Black_NoTitleBar_Fullscreen
+                  );
+
+                  VideoView v = new VideoView(this);
+
+                  MediaController mc = new MediaController(this);
+                  mc.setAnchorView(v);
+                  v.setMediaController(mc);
+                  v.setVideoURI(Uri.parse(url));
+
+                  FrameLayout fundo = new FrameLayout(this);
+                  fundo.setBackgroundColor(Color.BLACK);
+                  fundo.addView(v, new FrameLayout.LayoutParams(-1, -1));
+
+                  FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                      -1, -2, Gravity.BOTTOM
+                  );
+                  lp.bottomMargin = dp(55);
+                  fundo.addView(texto, lp);
+
+                  d.setContentView(fundo);
+
+                  v.setOnPreparedListener(mp -> {
+                      mp.setScreenOnWhilePlaying(true);
+                      mp.setVideoScalingMode(
+                          android.media.MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT
+                      );
+
+                      v.start();
+
+                      if (!alvoAtual.isEmpty()) {
+                          new Thread(() -> {
+                              int oficial = duracaoOficial(alvoAtual);
+
+                              runOnUiThread(() -> {
+                                  if (!d.isShowing() || oficial <= 0) return;
+
+                                  int encontrado = v.getDuration() / 60000;
+
+                                  if (encontrado > 0 &&
+                                      Math.abs(encontrado - oficial) > Math.max(10, oficial * 0.15)) {
+                                      Toast.makeText(
+                                          this,
+                                          "Atenção: duração diferente da informação do Wikidata.",
+                                          Toast.LENGTH_LONG
+                                      ).show();
+                                  }
+                              });
+                          }).start();
+                      }
+                  });
+
+                  v.setOnErrorListener((mp, what, extra) -> {
+                      Toast.makeText(
+                          this,
+                          "Este formato ou endereço não é compatível com o player.",
+                          Toast.LENGTH_LONG
+                      ).show();
+                      return false;
+                  });
+
+                  if (!legenda.isEmpty()) {
+                      new Thread(() -> {
+                          try {
+                              Pattern p = Pattern.compile(
+                                  "(\\d+):(\\d+):(\\d+),(\\d+) --> (\\d+):(\\d+):(\\d+),(\\d+)\\s*\\n([\\s\\S]*?)(?=\\n\\s*\\n|$)"
+                              );
+
+                              Matcher m = p.matcher(baixar(legenda).replace("\r", ""));
+
+                              List<long[]> t = new ArrayList<>();
+                              List<String> f = new ArrayList<>();
+
+                              while (m.find()) {
+                                  t.add(new long[]{ms(m, 1), ms(m, 5)});
+                                  f.add(m.group(9).replaceAll("<[^>]+>", ""));
+                              }
+
+                              runOnUiThread(() -> {
+                                  tempos.addAll(t);
+                                  falas.addAll(f);
+                              });
+                          } catch (Exception ignored) {}
+                      }).start();
+                  }
+
+                  d.setOnKeyListener((dialog, keyCode, event) -> {
+                      if (keyCode == KeyEvent.KEYCODE_MENU &&
+                          event.getAction() == KeyEvent.ACTION_UP) {
+                          ligada[0] = !ligada[0];
+                          return true;
+                      }
+                      return false;
+                  });
+
+                  d.show();
+                  v.requestFocus();
+
+                  texto.post(new Runnable() {
+                      @Override
+                      public void run() {
+                          if (!d.isShowing()) return;
+
+                          String atual = "";
+                          long pos = v.getCurrentPosition();
+
+                          if (ligada[0]) {
+                              for (int i = 0; i < tempos.size(); i++) {
+                                  if (pos >= tempos.get(i)[0] &&
+                                      pos <= tempos.get(i)[1]) {
+                                      atual = falas.get(i);
+                                      break;
+                                  }
+                              }
+                          }
+
+                          texto.setText(atual);
+                          texto.postDelayed(this, 300);
+                      }
+                  });
+              }
+
+              void naoAchei(String nome) {
+                  status.setText("Não encontrei resultados nas fontes disponíveis.");
+              }
+
+              void buscar() {
+                  String q = campo.getText().toString().trim();
+
+                  if (q.isEmpty()) return;
+
+                  esconderTeclado();
+
+                  if (q.startsWith("http://") || q.startsWith("https://")) {
+                      link(q);
+                      return;
+                  }
+
+                  final int atual = ++busca;
+
+                  alvoAtual = q;
+                  aviso = "";
+                  meus.clear();
+                  lista.clear();
+                  nomes.clear();
+                  diretos.clear();
+
+                  status.setText("Buscando no Tokyvideo...");
+
+                  new Thread(() -> {
+                      List<String> textos = new ArrayList<>();
+                      List<String> alvos = new ArrayList<>();
+
+                      Map<String, String> toky = new LinkedHashMap<>();
+
+                      int falhas = procurarCanais(q, toky);
+                      boolean dosCanais = !toky.isEmpty();
+
+                      if (toky.isEmpty()) {
+                          try {
+                              colher(
+                                  pagina(SITE + "/br/procurar?q=" + Uri.encode(q)),
+                                  q,
+                                  toky
+                              );
+                          } catch (Exception e) {
+                              falhas++;
+                          }
+                      }
+
+                      boolean siteFalhou = falhas > 0;
+
+                      for (String fonte : getSharedPreferences("fontes", 0)
+                          .getAll().keySet()) {
+                          try {
+                              for (JSONObject f : itens(baixar(fonte))) {
+                                  String n = f.optString("titulo");
+
+                                  if (parecido(q, n)) {
+                                      meus.put(n, f);
+                                      textos.add("Minha fonte: " + n);
+                                      alvos.add(n);
+                                  }
+                              }
+                          } catch (Exception ignored) {}
+                      }
+
+                      Matcher episodio = Pattern.compile(
+                          "(?i)(.+?)\\s+(?:temporada\\s*|t)(\\d+)\\s*(?:epis[oó]dio|ep|e)\\s*(\\d+)"
+                      ).matcher(q);
+
+                      if (episodio.matches()) {
+                          try {
+                              JSONObject serie = new JSONObject(
+                                  baixar("https://api.tvmaze.com/singlesearch/shows?q="
+                                      + Uri.encode(episodio.group(1)))
+                              );
+
+                              JSONObject ep = new JSONObject(
+                                  baixar("https://api.tvmaze.com/shows/"
+                                      + serie.getInt("id")
+                                      + "/episodebynumber?season="
+                                      + episodio.group(2)
+                                      + "&number=" + episodio.group(3))
+                              );
+
+                              String nome = serie.getString("name")
+                                  + " temporada " + episodio.group(2)
+                                  + " episódio " + episodio.group(3);
+
+                              textos.add("Série: " + nome + " - " + ep.getString("name"));
+                              alvos.add(nome);
+                          } catch (Exception ignored) {}
+                      } else {
+                          try {
+                              JSONArray r = new JSONArray(
+                                  baixar("https://api.tvmaze.com/search/shows?q="
+                                      + Uri.encode(q))
+                              );
+
+                              for (int i = 0; i < Math.min(r.length(), 5); i++) {
+                                  String n = r.getJSONObject(i)
+                                      .getJSONObject("show")
+                                      .getString("name");
+
+                                  textos.add("Série: " + n);
+                                  alvos.add(n);
+                              }
+                          } catch (Exception ignored) {}
+                      }
+
+                      runOnUiThread(() -> {
+                          if (atual != busca) return;
+
+                          boolean nasFontes = !meus.isEmpty();
+
+                          if (toky.isEmpty() && textos.isEmpty()) {
+                              status.setText("Nenhum resultado encontrado.");
+                          } else {
+                              status.setText("Escolha um resultado:");
+                          }
+
+                          if (siteFalhou) {
+                              status.append(" Algumas páginas não responderam.");
+                          }
+
+                          for (Map.Entry<String, String> x : toky.entrySet()) {
+                              nomes.add(x.getKey());
+                              diretos.add(x.getKey());
+
+                              lista.add(
+                                  (dosCanais ? "Canal preferido: " : "Tokyvideo: ")
+                                  + x.getValue()
+                              );
+                          }
+
+                          SharedPreferences historico = getPreferences(0);
+
+                          List<Integer> ordem = new ArrayList<>();
+
+                          for (int i = 0; i < alvos.size(); i++) {
+                              ordem.add(i);
+                          }
+
+                          ordem.sort((x, y) ->
+                              historico.getInt(alvos.get(y), 0)
+                              - historico.getInt(alvos.get(x), 0)
+                          );
+
+                          for (int i : ordem) {
+                              nomes.add(alvos.get(i));
+                              lista.add(textos.get(i));
+                          }
+
+                          nomes.add("canais:" + q);
+                          lista.add("Pesquisar somente nos canais preferidos");
+
+                          nomes.add("google:" + q);
+                          lista.add("Mais resultados no Google");
+
+                          if (!toky.isEmpty()) {
+                              if (dosCanais && toky.size() == 1 && !nasFontes) {
+                                  tocarPagina(toky.keySet().iterator().next());
+                              }
+                              return;
+                          }
+
+                          JSONObject exato = null;
+
+                          for (String n : meus.keySet()) {
+                              if (normalizar(n).equals(normalizar(q))) {
+                                  exato = meus.get(n);
+                                  break;
+                              }
+                          }
+
+                          if (exato != null) {
+                              alvoAtual = q;
+                              tocar(
+                                  exato.optString("video"),
+                                  exato.optString("legenda")
+                              );
+                          } else if (!nasFontes && textos.isEmpty()) {
+                              naoAchei(q);
+                          }
+                      });
+                  }).start();
+              }
+
+              @Override
+              public void onResume() {
+                  super.onResume();
+
+                  try {
+                      servidor = new ServerSocket(8080);
+
+                      String ip = null;
+
+                      for (NetworkInterface n :
+                          Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                          for (InetAddress a : Collections.list(n.getInetAddresses())) {
+                              if (a instanceof Inet4Address && a.isSiteLocalAddress()) {
+                                  ip = a.getHostAddress();
+                              }
+                          }
+                      }
+
+                      status.setText(
+                          aviso + (ip == null
+                              ? "Conecte a TV ao Wi-Fi."
+                              : "Busca por voz: http://" + ip + ":8080")
+                      );
+
+                      new Thread(() -> ouvir(servidor)).start();
+
+                  } catch (Exception e) {
+                      status.setText("Busca por voz indisponível.");
+                  }
+              }
+
+              @Override
+              public void onPause() {
+                  super.onPause();
+
+                  try {
+                      if (servidor != null) servidor.close();
+                  } catch (IOException ignored) {}
+              }
+
+              void ouvir(ServerSocket s) {
+                  while (!s.isClosed()) {
+                      try (Socket c = s.accept()) {
+                          c.setSoTimeout(3000);
+
+                          String linha = new BufferedReader(
+                              new InputStreamReader(c.getInputStream(), "UTF-8")
+                          ).readLine();
+
+                          if (linha != null && linha.startsWith("GET /?q=")) {
+                              String q = URLDecoder.decode(
+                                  linha.substring(8, linha.lastIndexOf(' ')),
+                                  "UTF-8"
+                              );
+
+                              runOnUiThread(() -> {
+                                  campo.setText(q);
+                                  buscar();
+                              });
+                          }
+
+                          String html =
+                              "<meta charset=utf-8>"
+                              + "<meta name=viewport content='width=device-width'>"
+                              + "<body style='background:#111;color:white;font-family:sans-serif;padding:20px'>"
+                              + "<h2>Busca TV</h2>"
+                              + "<form>"
+                              + "<input name=q placeholder='Buscar filme ou série' "
+                              + "style='font-size:22px;width:95%;padding:12px'>"
+                              + "<button style='font-size:22px;padding:12px'>Enviar para TV</button>"
+                              + "</form></body>";
+
+                          byte[] resposta = (
+                              "HTTP/1.1 200 OK\r\n"
+                              + "Content-Type: text/html; charset=utf-8\r\n"
+                              + "Connection: close\r\n\r\n"
+                              + html
+                          ).getBytes("UTF-8");
+
+                          c.getOutputStream().write(resposta);
+
+                      } catch (Exception ignored) {}
+                  }
+              }
+          }
+          EOF
+
+      - name: Compilar
+        run: gradle assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BuscaTV
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+name: Gerar APK
+
+on: [push, workflow_dispatch]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Criar projeto
+        run: |
+          mkdir -p app/src/main/java/com/busca/tv app/src/main/res/drawable app/src/main/res/layout app/src/main/res/values
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          EOF
+
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+          }
+          EOF
+
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+
+          android {
+              namespace 'com.busca.tv'
+              compileSdk 34
+
+              defaultConfig {
+                  applicationId 'com.busca.tv'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 2
+                  versionName '2.0'
+              }
+          }
+          EOF
+
+          cat > app/src/main/res/drawable/engrenagem.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="28dp"
+              android:height="28dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:pathData="M9.38,5.18 L9.82,2.55 L14.18,2.55 L14.62,5.18 A7.3,7.3 0 0 1 16.59,6.33 L19.09,5.38 L21.28,9.16 L19.21,10.86 A7.3,7.3 0 0 1 19.21,13.14 L21.28,14.84 L19.09,18.62 L16.59,17.67 A7.3,7.3 0 0 1 14.62,18.82 L14.18,21.45 L9.82,21.45 L9.38,18.82 A7.3,7.3 0 0 1 7.41,17.67 L4.91,18.62 L2.72,14.84 L4.79,13.14 A7.3,7.3 0 0 1 4.79,10.86 L2.72,9.16 L4.91,5.38 L7.41,6.33 A7.3,7.3 0 0 1 9.38,5.18 Z"
+                  android:strokeColor="#EDEDED"
+                  android:strokeWidth="1.7"
+                  android:fillColor="#00000000"/>
+              <path
+                  android:pathData="M12,9 A3,3 0 1 1 11.99,9 Z"
+                  android:strokeColor="#EDEDED"
+                  android:strokeWidth="1.7"
+                  android:fillColor="#00000000"/>
+          </vector>
+          EOF
+
+          cat > app/src/main/res/drawable/redondo.xml <<'EOF'
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_focused="true">
+                  <shape android:shape="oval">
+                      <solid android:color="#3A3A3C"/>
+                      <stroke android:width="3dp" android:color="#FFFFFF"/>
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="oval">
+                      <solid android:color="#242424"/>
+                      <stroke android:width="1dp" android:color="#4A4A4A"/>
+                  </shape>
+              </item>
+          </selector>
+          EOF
+
+          cat > app/src/main/res/drawable/campo.xml <<'EOF'
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_focused="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#202020"/>
+                      <stroke android:width="3dp" android:color="#0A84FF"/>
+                      <corners android:radius="28dp"/>
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#1C1C1E"/>
+                      <stroke android:width="1dp" android:color="#3A3A3C"/>
+                      <corners android:radius="28dp"/>
+                  </shape>
+              </item>
+          </selector>
+          EOF
+
+          cat > app/src/main/res/drawable/cartao.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#1C1C1E"/>
+              <corners android:radius="18dp"/>
+          </shape>
+          EOF
+
+          cat > app/src/main/res/drawable/foco.xml <<'EOF'
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_focused="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#330A84FF"/>
+                      <stroke android:width="3dp" android:color="#0A84FF"/>
+                      <corners android:radius="18dp"/>
+                  </shape>
+              </item>
+              <item><color android:color="#00000000"/></item>
+          </selector>
+          EOF
+
+          cat > app/src/main/res/drawable/banner.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#000000"/>
+              <size android:width="320dp" android:height="180dp"/>
+          </shape>
+          EOF
+
+          cat > app/src/main/res/layout/item.xml <<'EOF'
+          <TextView xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@android:id/text1"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:minHeight="60dp"
+              android:gravity="center_vertical"
+              android:paddingLeft="24dp"
+              android:paddingRight="24dp"
+              android:paddingTop="12dp"
+              android:paddingBottom="12dp"
+              android:textSize="19sp"
+              android:textColor="#FFFFFF"
+              android:background="@drawable/cartao"/>
+          EOF
+
+          cat > app/src/main/res/values/styles.xml <<'EOF'
+          <resources>
+              <style name="Tema" parent="@android:style/Theme.Material.NoActionBar">
+                  <item name="android:windowBackground">@android:color/black</item>
+                  <item name="android:colorAccent">#0A84FF</item>
+                  <item name="android:fontFamily">sans</item>
+              </style>
+          </resources>
+          EOF
+
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-feature android:name="android.software.leanback" android:required="false"/>
+              <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+
+              <application
+                  android:label="Busca TV"
+                  android:icon="@drawable/banner"
+                  android:banner="@drawable/banner"
+                  android:usesCleartextTraffic="true"
+                  android:theme="@style/Tema">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="keyboard|keyboardHidden|orientation|screenSize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                          <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > app/src/main/java/com/busca/tv/MainActivity.java <<'EOF'
+          package com.busca.tv;
+
+          import android.app.*;
+          import android.content.*;
+          import android.graphics.Color;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.view.*;
+          import android.view.inputmethod.EditorInfo;
+          import android.view.inputmethod.InputMethodManager;
+          import android.webkit.*;
+          import android.widget.*;
+
+          import java.io.*;
+          import java.net.*;
+          import java.util.*;
+          import java.util.regex.*;
+
+          import org.json.*;
+
+          public class MainActivity extends Activity {
+
+              EditText campo;
+              TextView status;
+              ArrayAdapter<String> lista;
+
+              final List<String> nomes = new ArrayList<>();
+              final Map<String, JSONObject> meus = new HashMap<>();
+              final Set<String> diretos = new HashSet<>();
+
+              int busca = 0;
+              String alvoAtual = "";
+              String aviso = "";
+              ServerSocket servidor;
+
+              static final String SITE = "https://www.tokyvideo.com";
+
+              int dp(int v) {
+                  return Math.round(v * getResources().getDisplayMetrics().density);
+              }
+
+              SharedPreferences config() {
+                  return getSharedPreferences("config", 0);
+              }
+
+              String canais() {
+                  return config().getString("canais", "user-1524866, user-1495842");
+              }
+
+              String complemento() {
+                  return config().getString("complemento", "tokyvideo");
+              }
+
+              @Override
+              public void onCreate(Bundle b) {
+                  super.onCreate(b);
+
+                  LinearLayout tela = new LinearLayout(this);
+                  tela.setOrientation(LinearLayout.VERTICAL);
+                  tela.setGravity(Gravity.CENTER_HORIZONTAL);
+                  tela.setPadding(dp(48), dp(24), dp(48), dp(24));
+                  tela.setBackgroundColor(Color.BLACK);
+
+                  FrameLayout topo = new FrameLayout(this);
+                  ImageButton cfg = new ImageButton(this);
+                  cfg.setImageResource(R.drawable.engrenagem);
+                  cfg.setBackgroundResource(R.drawable.redondo);
+                  cfg.setContentDescription("Configurações");
+                  cfg.setOnClickListener(v -> configurar());
+
+                  FrameLayout.LayoutParams pc = new FrameLayout.LayoutParams(
+                      dp(56), dp(56), Gravity.RIGHT | Gravity.TOP
+                  );
+
+                  topo.addView(cfg, pc);
+                  tela.addView(topo, new LinearLayout.LayoutParams(-1, dp(64)));
+
+                  campo = new EditText(this);
+                  campo.setHint("Buscar filme ou série");
+                  campo.setSingleLine(true);
+                  campo.setTextColor(Color.WHITE);
+                  campo.setHintTextColor(0xff8e8e93);
+                  campo.setTextSize(18);
+                  campo.setPadding(dp(24), dp(8), dp(24), dp(8));
+                  campo.setBackgroundResource(R.drawable.campo);
+                  campo.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+
+                  campo.setOnEditorActionListener((v, action, event) -> {
+                      buscar();
+                      return true;
+                  });
+
+                  LinearLayout.LayoutParams pe = new LinearLayout.LayoutParams(-1, dp(60));
+                  pe.setMargins(dp(30), dp(40), dp(30), dp(16));
+                  tela.addView(campo, pe);
+
+                  status = new TextView(this);
+                  status.setTextColor(0xff8e8e93);
+                  status.setGravity(Gravity.CENTER);
+                  status.setTextSize(14);
+                  status.setPadding(dp(8), dp(12), dp(8), dp(12));
+                  tela.addView(status, new LinearLayout.LayoutParams(-1, -2));
+
+                  ListView lv = new ListView(this);
+                  lv.setDivider(new android.graphics.drawable.ColorDrawable(0));
+                  lv.setDividerHeight(dp(10));
+                  lv.setSelector(R.drawable.foco);
+                  lv.setDrawSelectorOnTop(true);
+
+                  lista = new ArrayAdapter<>(this, R.layout.item, new ArrayList<>());
+                  lv.setAdapter(lista);
+                  lv.setOnItemClickListener((p, v, i, id) -> selecionar(i));
+
+                  tela.addView(lv, new LinearLayout.LayoutParams(-1, 0, 1));
+                  setContentView(tela);
+              }
+
+              void esconderTeclado() {
+                  try {
+                      InputMethodManager im = (InputMethodManager)
+                          getSystemService(INPUT_METHOD_SERVICE);
+                      im.hideSoftInputFromWindow(campo.getWindowToken(), 0);
+                      campo.clearFocus();
+                  } catch (Exception ignored) {}
+              }
+
+              @Override
+              public boolean dispatchKeyEvent(KeyEvent event) {
+                  if (event.getKeyCode() == KeyEvent.KEYCODE_BACK &&
+                      event.getAction() == KeyEvent.ACTION_UP) {
+                      if (campo != null && campo.hasFocus()) {
+                          esconderTeclado();
+                          return true;
+                      }
+                  }
+                  return super.dispatchKeyEvent(event);
+              }
+
+              void selecionar(int i) {
+                  if (i < 0 || i >= nomes.size()) return;
+
+                  String nome = nomes.get(i);
+                  alvoAtual = nome;
+
+                  if (nome.startsWith(SITE)) {
+                      tocarPagina(nome);
+                      return;
+                  }
+
+                  if (nome.startsWith("google:")) {
+                      google(nome.substring(7));
+                      return;
+                  }
+
+                  if (nome.startsWith("canais:")) {
+                      googleCanais(nome.substring(7));
+                      return;
+                  }
+
+                  JSONObject f = meus.get(nome);
+
+                  if (f != null) {
+                      tocar(f.optString("video"), f.optString("legenda"));
+                      return;
+                  }
+
+                  campo.setText(nome.replaceAll(" \\(.*\\)", ""));
+                  buscar();
+              }
+
+              void configurar() {
+                  LinearLayout l = new LinearLayout(this);
+                  l.setOrientation(LinearLayout.VERTICAL);
+                  l.setPadding(dp(24), dp(12), dp(24), dp(12));
+
+                  TextView a = new TextView(this);
+                  a.setText("Canais preferidos (separados por vírgula)");
+                  a.setTextColor(Color.WHITE);
+
+                  EditText c = new EditText(this);
+                  c.setSingleLine(true);
+                  c.setText(canais());
+
+                  TextView b = new TextView(this);
+                  b.setText("Complemento da pesquisa");
+                  b.setTextColor(Color.WHITE);
+
+                  EditText g = new EditText(this);
+                  g.setSingleLine(true);
+                  g.setText(complemento());
+
+                  l.addView(a);
+                  l.addView(c);
+                  l.addView(b);
+                  l.addView(g);
+
+                  new AlertDialog.Builder(this)
+                      .setTitle("Configurações")
+                      .setView(l)
+                      .setPositiveButton("Salvar", (d, i) -> {
+                          config().edit()
+                              .putString("canais", c.getText().toString().trim())
+                              .putString("complemento", g.getText().toString().trim())
+                              .apply();
+                      })
+                      .setNegativeButton("Cancelar", null)
+                      .show();
+              }
+
+              static String normalizar(String x) {
+                  x = java.text.Normalizer.normalize(
+                      x, java.text.Normalizer.Form.NFD
+                  ).replaceAll("\\p{M}", "");
+
+                  x = x.toLowerCase(Locale.ROOT);
+
+                  x = x.replaceAll(
+                      "(?i)(?:temporada|season|t)\\s*0*(\\d+)\\s*[-._ ]*"
+                      + "(?:epis[oó]dio|episode|ep|e)\\s*0*(\\d+)",
+                      " t$1 e$2 "
+                  );
+
+                  return x.replaceAll("[^a-z0-9]+", " ")
+                      .replaceAll("\\s+", " ").trim();
+              }
+
+              static int diferenca(String a, String b) {
+                  int[] ant = new int[b.length() + 1];
+
+                  for (int j = 0; j <= b.length(); j++) ant[j] = j;
+
+                  for (int i = 1; i <= a.length(); i++) {
+                      int[] atual = new int[b.length() + 1];
+                      atual[0] = i;
+
+                      for (int j = 1; j <= b.length(); j++) {
+                          int custo = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+                          atual[j] = Math.min(
+                              Math.min(atual[j - 1] + 1, ant[j] + 1),
+                              ant[j - 1] + custo
+                          );
+                      }
+
+                      ant = atual;
+                  }
+
+                  return ant[b.length()];
+              }
+
+              static boolean parecido(String nome, String titulo) {
+                  String q = normalizar(nome);
+                  String t = normalizar(titulo);
+
+                  if (q.isEmpty() || t.isEmpty()) return false;
+                  if (q.equals(t)) return true;
+                  if ((" " + t + " ").contains(" " + q + " ")) return true;
+
+                  String[] palavras = t.split(" ");
+
+                  for (String p : q.split(" ")) {
+                      if (p.matches("o|a|os|as|de|do|da|e|the")) continue;
+
+                      boolean achou = false;
+                      int folga = p.length() < 4 ? 0 : p.length() < 8 ? 1 : 2;
+
+                      for (String w : palavras) {
+                          if (w.equals(p) || (folga > 0 && diferenca(p, w) <= folga)) {
+                              achou = true;
+                              break;
+                          }
+                      }
+
+                      if (!achou) return false;
+                  }
+
+                  return true;
+              }
+
+              static String baixar(String url) throws Exception {
+                  HttpURLConnection c = (HttpURLConnection)
+                      new URL(url).openConnection();
+
+                  c.setConnectTimeout(10000);
+                  c.setReadTimeout(12000);
+                  c.setRequestProperty(
+                      "User-Agent",
+                      "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120 Safari/537.36"
+                  );
+
+                  try {
+                      InputStream in = c.getInputStream();
+                      ByteArrayOutputStream out = new ByteArrayOutputStream();
+                      byte[] buffer = new byte[8192];
+                      int n;
+
+                      while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
+
+                      return out.toString("UTF-8");
+                  } finally {
+                      c.disconnect();
+                  }
+              }
+
+              static String pagina(String url) throws Exception {
+                  return baixar(url);
+              }
+
+              static void colher(String html, String nome, Map<String, String> achados) {
+                  Matcher m = Pattern.compile(
+                      "(?is)<a\\b([^>]*?href\\s*=\\s*[\"']([^\"']*/video/[^\"'?#]+)[^>]*)>(.*?)</a>"
+                  ).matcher(html);
+
+                  while (m.find()) {
+                      String url = m.group(2);
+                      if (url.startsWith("/")) url = SITE + url;
+                      if (!url.startsWith(SITE)) continue;
+
+                      Matcher t = Pattern.compile(
+                          "(?i)\\btitle\\s*=\\s*[\"']([^\"']+)"
+                      ).matcher(m.group(1));
+
+                      String titulo = t.find()
+                          ? t.group(1)
+                          : m.group(3).replaceAll("<[^>]+>", " ");
+
+                      titulo = android.text.Html.fromHtml(
+                          titulo,
+                          android.text.Html.FROM_HTML_MODE_LEGACY
+                      ).toString().replaceAll("\\s+", " ").trim();
+
+                      String slug = url.substring(url.lastIndexOf('/') + 1)
+                          .replace('-', ' ');
+
+                      if (titulo.isEmpty()) titulo = slug;
+
+                      if (parecido(nome, titulo) || parecido(nome, slug)) {
+                          achados.put(url, titulo);
+                      }
+                  }
+              }
+
+              int procurarCanais(String nome, Map<String, String> achados) {
+                  int falhas = 0;
+
+                  for (String canal : canais().split(",")) {
+                      String id = canal.trim();
+                      if (id.isEmpty()) continue;
+
+                      List<String> paginas = new ArrayList<>();
+                      paginas.add(SITE + "/user/" + Uri.encode(id) + "/videos");
+
+                      for (int i = 0; i < paginas.size() && i < 15; i++) {
+                          try {
+                              String html = pagina(paginas.get(i));
+                              colher(html, nome, achados);
+
+                              Matcher m = Pattern.compile(
+                                  "href\\s*=\\s*[\"']([^\"']*/user/"
+                                  + Pattern.quote(id)
+                                  + "/videos/\\d+[^\"']*)[\"']"
+                              ).matcher(html);
+
+                              while (m.find()) {
+                                  String u = m.group(1).replace("&amp;", "&");
+                                  if (u.startsWith("/")) u = SITE + u;
+
+                                  if (u.startsWith(SITE) && !paginas.contains(u)) {
+                                      paginas.add(u);
+                                  }
+                              }
+                          } catch (Exception e) {
+                              falhas++;
+                              break;
+                          }
+                      }
+                  }
+
+                  return falhas;
+              }
+
+              void google(String nome) {
+                  navegar("https://www.google.com/search?tbm=vid&q="
+                      + Uri.encode((nome + " " + complemento()).trim()));
+              }
+
+              void googleCanais(String nome) {
+                  StringBuilder ids = new StringBuilder();
+
+                  for (String c : canais().split(",")) {
+                      if (c.trim().isEmpty()) continue;
+                      if (ids.length() > 0) ids.append(" OR ");
+                      ids.append('"').append(c.trim()).append('"');
+                  }
+
+                  navegar("https://www.google.com/search?q="
+                      + Uri.encode("site:tokyvideo.com (" + ids + ") " + nome));
+              }
+
+              static List<JSONObject> itens(String texto) throws Exception {
+                  List<JSONObject> r = new ArrayList<>();
+
+                  if (texto.trim().startsWith("[")) {
+                      JSONArray a = new JSONArray(texto);
+                      for (int i = 0; i < a.length(); i++) r.add(a.getJSONObject(i));
+                      return r;
+                  }
+
+                  String titulo = null;
+
+                  for (String l : texto.split("\\r?\\n")) {
+                      l = l.trim();
+
+                      if (l.startsWith("#EXTINF")) {
+                          titulo = l.substring(l.lastIndexOf(',') + 1).trim();
+                      } else if (titulo != null && l.startsWith("http")) {
+                          r.add(new JSONObject()
+                              .put("titulo", titulo)
+                              .put("video", l));
+                          titulo = null;
+                      }
+                  }
+
+                  return r;
+              }
+
+              void link(String url) {
+                  String p = String.valueOf(Uri.parse(url).getPath()).toLowerCase(Locale.ROOT);
+
+                  if (p.endsWith(".mp4") || p.endsWith(".webm") || p.endsWith(".m3u8")) {
+                      alvoAtual = "";
+                      tocar(url, "");
+                  } else if (p.endsWith(".json") || p.endsWith(".m3u")) {
+                      getSharedPreferences("fontes", 0).edit()
+                          .putBoolean(url, true).apply();
+                      status.setText("Fonte adicionada.");
+                  } else {
+                      navegar(url);
+                  }
+              }
+
+              static String videoDaPagina(String html) {
+                  String[] padroes = {
+                      "<(?:video|source)\\b[^>]*?\\ssrc\\s*=\\s*[\"']([^\"']+)",
+                      "property\\s*=\\s*[\"']og:video(?::url|:secure_url)?[\"'][^>]*?content\\s*=\\s*[\"']([^\"']+)",
+                      "\"contentUrl\"\\s*:\\s*\"([^\"]+)"
+                  };
+
+                  for (String p : padroes) {
+                      Matcher m = Pattern.compile(p, Pattern.CASE_INSENSITIVE).matcher(html);
+
+                      while (m.find()) {
+                          String u = m.group(1)
+                              .replace("&amp;", "&")
+                              .replace("\\/", "/");
+
+                          if (u.startsWith("//")) u = "https:" + u;
+
+                          String path = String.valueOf(Uri.parse(u).getPath()).toLowerCase(Locale.ROOT);
+
+                          if (u.startsWith("http") &&
+                              (path.endsWith(".mp4") ||
+                               path.endsWith(".webm") ||
+                               path.endsWith(".m3u8"))) {
+                              return u;
+                          }
+                      }
+                  }
+
+                  return null;
+              }
+
+              void tocarPagina(String url) {
+                  status.setText("Abrindo vídeo...");
+                  final int atual = ++busca;
+
+                  new Thread(() -> {
+                      String achado = null;
+
+                      try {
+                          achado = videoDaPagina(pagina(url));
+                      } catch (Exception ignored) {}
+
+                      final String video = achado;
+
+                      runOnUiThread(() -> {
+                          if (atual != busca || isFinishing()) return;
+
+                          if (video != null) {
+                              alvoAtual = "";
+                              tocar(video, "");
+                          } else {
+                              status.setText("Abrindo player interno do site.");
+                              navegar(url);
+                          }
+                      });
+                  }).start();
+              }
+
+              void abrir(String url) {
+                  navegar(url);
+              }
+
+              static final String[] ANUNCIOS = {
+                  "doubleclick.net",
+                  "googlesyndication.com",
+                  "googleadservices.com",
+                  "adservice.google.com",
+                  "amazon-adsystem.com",
+                  "adnxs.com",
+                  "taboola.com",
+                  "outbrain.com",
+                  "popads.net",
+                  "popcash.net",
+                  "propellerads.com",
+                  "adsterra.com",
+                  "exoclick.com",
+                  "criteo.com"
+              };
+
+              static boolean anuncio(Uri u) {
+                  String h = u.getHost();
+                  if (h == null) return false;
+
+                  for (String d : ANUNCIOS) {
+                      if (h.equals(d) || h.endsWith("." + d)) return true;
+                  }
+
+                  return false;
+              }
+
+              void navegar(String url) {
+                  Dialog d = new Dialog(
+                      this,
+                      android.R.style.Theme_Black_NoTitleBar_Fullscreen
+                  );
+
+                  LinearLayout layout = new LinearLayout(this);
+                  layout.setOrientation(LinearLayout.VERTICAL);
+                  layout.setBackgroundColor(Color.BLACK);
+
+                  LinearLayout barra = new LinearLayout(this);
+                  barra.setGravity(Gravity.CENTER_VERTICAL);
+
+                  Button voltar = new Button(this);
+                  voltar.setText("Voltar");
+                  voltar.setOnClickListener(v -> {
+                      WebView w = (WebView) layout.getChildAt(1);
+                      if (w.canGoBack()) w.goBack();
+                      else d.dismiss();
+                  });
+
+                  Button assistir = new Button(this);
+                  assistir.setText("Assistir vídeo");
+                  barra.addView(voltar, new LinearLayout.LayoutParams(0, dp(48), 1));
+                  barra.addView(assistir, new LinearLayout.LayoutParams(0, dp(48), 1));
+
+                  WebView w = new WebView(this);
+                  w.setBackgroundColor(Color.BLACK);
+                  w.getSettings().setJavaScriptEnabled(true);
+                  w.getSettings().setDomStorageEnabled(true);
+                  w.getSettings().setMediaPlaybackRequiresUserGesture(false);
+                  w.getSettings().setLoadWithOverviewMode(true);
+                  w.getSettings().setUseWideViewPort(true);
+
+                  w.setWebChromeClient(new WebChromeClient());
+
+                  w.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public WebResourceResponse shouldInterceptRequest(
+                          WebView view,
+                          WebResourceRequest request
+                      ) {
+                          if (!anuncio(request.getUrl())) return null;
+
+                          return new WebResourceResponse(
+                              "text/plain",
+                              "utf-8",
+                              new ByteArrayInputStream(new byte[0])
+                          );
+                      }
+
+                      @Override
+                      public boolean shouldOverrideUrlLoading(
+                          WebView view,
+                          WebResourceRequest request
+                      ) {
+                          String scheme = request.getUrl().getScheme();
+
+                          return anuncio(request.getUrl()) ||
+                              !("http".equals(scheme) || "https".equals(scheme));
+                      }
+                  });
+
+                  assistir.setOnClickListener(v -> {
+                      w.evaluateJavascript(
+                          "(function(){"
+                          + "var v=document.querySelector('video');"
+                          + "if(v){v.play();return v.currentSrc||v.src||"
+                          + "(v.querySelector('source')||{}).src||'';}"
+                          + "var m=document.querySelector('meta[property=\"og:video\"]');"
+                          + "return m?m.content:'';"
+                          + "})()",
+                          resultado -> {
+                              try {
+                                  Object o = new JSONTokener(resultado).nextValue();
+                                  String video = o instanceof String ? (String)o : "";
+
+                                  if (video.startsWith("http")) {
+                                      String path = String.valueOf(Uri.parse(video).getPath()).toLowerCase(Locale.ROOT);
+
+                                      if (path.endsWith(".mp4") || path.endsWith(".webm") || path.endsWith(".m3u8")) {
+                                          d.dismiss();
+                                          alvoAtual = "";
+                                          tocar(video, "");
+                                          return;
+                                      }
+                                  }
+                              } catch (Exception ignored) {}
+
+                              Toast.makeText(
+                                  this,
+                                  "O site não disponibilizou um vídeo direto. Use o player da própria página.",
+                                  Toast.LENGTH_LONG
+                              ).show();
+                          }
+                      );
+                  });
+
+                  layout.addView(barra);
+                  layout.addView(w, new LinearLayout.LayoutParams(-1, 0, 1));
+
+                  d.setContentView(layout);
+
+                  d.setOnKeyListener((dialog, keyCode, event) -> {
+                      if (keyCode != KeyEvent.KEYCODE_BACK) return false;
+
+                      if (event.getAction() == KeyEvent.ACTION_UP) {
+                          if (w.canGoBack()) w.goBack();
+                          else d.dismiss();
+                      }
+
+                      return true;
+                  });
+
+                  d.setOnDismissListener(x -> w.destroy());
+
+                  d.show();
+                  w.loadUrl(url);
+              }
+
+              int duracaoOficial(String nome) {
+                  try {
+                      String api = "https://www.wikidata.org/w/api.php?format=json&";
+
+                      JSONArray r = new JSONObject(
+                          baixar(api + "action=wbsearchentities&language=pt&uselang=pt&type=item&limit=7&search="
+                              + Uri.encode(nome.replaceAll(" \\(.*\\)", "")))
+                      ).getJSONArray("search");
+
+                      for (int i = 0; i < r.length(); i++) {
+                          String id = r.getJSONObject(i).getString("id");
+
+                          JSONObject claims = new JSONObject(
+                              baixar(api + "action=wbgetclaims&property=P2047&entity=" + id)
+                          ).getJSONObject("claims");
+
+                          JSONArray c = claims.optJSONArray("P2047");
+
+                          if (c != null && c.length() > 0) {
+                              String amount = c.getJSONObject(0)
+                                  .getJSONObject("mainsnak")
+                                  .getJSONObject("datavalue")
+                                  .getJSONObject("value")
+                                  .getString("amount");
+
+                              return (int)Math.abs(Double.parseDouble(amount));
+                          }
+                      }
+                  } catch (Exception ignored) {}
+
+                  return 0;
+              }
+
+              static long ms(Matcher m, int g) {
+                  return ((Long.parseLong(m.group(g)) * 60
+                      + Long.parseLong(m.group(g + 1))) * 60
+                      + Long.parseLong(m.group(g + 2))) * 1000
+                      + Long.parseLong(m.group(g + 3));
+              }
+
+              void tocar(String url, String legenda) {
+                  if (url == null || url.trim().isEmpty()) {
+                      status.setText("Endereço de vídeo inválido.");
+                      return;
+                  }
+
+                  final List<long[]> tempos = new ArrayList<>();
+                  final List<String> falas = new ArrayList<>();
+                  final boolean[] ligada = {true};
+
+                  TextView texto = new TextView(this);
+                  texto.setTextSize(24);
+                  texto.setTextColor(Color.WHITE);
+                  texto.setGravity(Gravity.CENTER);
+                  texto.setShadowLayer(6, 0, 0, Color.BLACK);
+
+                  Dialog d = new Dialog(
+                      this,
+                      android.R.style.Theme_Black_NoTitleBar_Fullscreen
+                  );
+
+                  VideoView v = new VideoView(this);
+
+                  MediaController mc = new MediaController(this);
+                  mc.setAnchorView(v);
+                  v.setMediaController(mc);
+                  v.setVideoURI(Uri.parse(url));
+
+                  FrameLayout fundo = new FrameLayout(this);
+                  fundo.setBackgroundColor(Color.BLACK);
+                  fundo.addView(v, new FrameLayout.LayoutParams(-1, -1));
+
+                  FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                      -1, -2, Gravity.BOTTOM
+                  );
+                  lp.bottomMargin = dp(55);
+                  fundo.addView(texto, lp);
+
+                  d.setContentView(fundo);
+
+                  v.setOnPreparedListener(mp -> {
+                      mp.setScreenOnWhilePlaying(true);
+                      mp.setVideoScalingMode(
+                          android.media.MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT
+                      );
+
+                      v.start();
+
+                      if (!alvoAtual.isEmpty()) {
+                          new Thread(() -> {
+                              int oficial = duracaoOficial(alvoAtual);
+
+                              runOnUiThread(() -> {
+                                  if (!d.isShowing() || oficial <= 0) return;
+
+                                  int encontrado = v.getDuration() / 60000;
+
+                                  if (encontrado > 0 &&
+                                      Math.abs(encontrado - oficial) > Math.max(10, oficial * 0.15)) {
+                                      Toast.makeText(
+                                          this,
+                                          "Atenção: duração diferente da informação do Wikidata.",
+                                          Toast.LENGTH_LONG
+                                      ).show();
+                                  }
+                              });
+                          }).start();
+                      }
+                  });
+
+                  v.setOnErrorListener((mp, what, extra) -> {
+                      Toast.makeText(
+                          this,
+                          "Este formato ou endereço não é compatível com o player.",
+                          Toast.LENGTH_LONG
+                      ).show();
+                      return false;
+                  });
+
+                  if (!legenda.isEmpty()) {
+                      new Thread(() -> {
+                          try {
+                              Pattern p = Pattern.compile(
+                                  "(\\d+):(\\d+):(\\d+),(\\d+) --> (\\d+):(\\d+):(\\d+),(\\d+)\\s*\\n([\\s\\S]*?)(?=\\n\\s*\\n|$)"
+                              );
+
+                              Matcher m = p.matcher(baixar(legenda).replace("\r", ""));
+
+                              List<long[]> t = new ArrayList<>();
+                              List<String> f = new ArrayList<>();
+
+                              while (m.find()) {
+                                  t.add(new long[]{ms(m, 1), ms(m, 5)});
+                                  f.add(m.group(9).replaceAll("<[^>]+>", ""));
+                              }
+
+                              runOnUiThread(() -> {
+                                  tempos.addAll(t);
+                                  falas.addAll(f);
+                              });
+                          } catch (Exception ignored) {}
+                      }).start();
+                  }
+
+                  d.setOnKeyListener((dialog, keyCode, event) -> {
+                      if (keyCode == KeyEvent.KEYCODE_MENU &&
+                          event.getAction() == KeyEvent.ACTION_UP) {
+                          ligada[0] = !ligada[0];
+                          return true;
+                      }
+                      return false;
+                  });
+
+                  d.show();
+                  v.requestFocus();
+
+                  texto.post(new Runnable() {
+                      @Override
+                      public void run() {
+                          if (!d.isShowing()) return;
+
+                          String atual = "";
+                          long pos = v.getCurrentPosition();
+
+                          if (ligada[0]) {
+                              for (int i = 0; i < tempos.size(); i++) {
+                                  if (pos >= tempos.get(i)[0] &&
+                                      pos <= tempos.get(i)[1]) {
+                                      atual = falas.get(i);
+                                      break;
+                                  }
+                              }
+                          }
+
+                          texto.setText(atual);
+                          texto.postDelayed(this, 300);
+                      }
+                  });
+              }
+
+              void naoAchei(String nome) {
+                  status.setText("Não encontrei resultados nas fontes disponíveis.");
+              }
+
+              void buscar() {
+                  String q = campo.getText().toString().trim();
+
+                  if (q.isEmpty()) return;
+
+                  esconderTeclado();
+
+                  if (q.startsWith("http://") || q.startsWith("https://")) {
+                      link(q);
+                      return;
+                  }
+
+                  final int atual = ++busca;
+
+                  alvoAtual = q;
+                  aviso = "";
+                  meus.clear();
+                  lista.clear();
+                  nomes.clear();
+                  diretos.clear();
+
+                  status.setText("Buscando no Tokyvideo...");
+
+                  new Thread(() -> {
+                      List<String> textos = new ArrayList<>();
+                      List<String> alvos = new ArrayList<>();
+
+                      Map<String, String> toky = new LinkedHashMap<>();
+
+                      int falhas = procurarCanais(q, toky);
+                      boolean dosCanais = !toky.isEmpty();
+
+                      if (toky.isEmpty()) {
+                          try {
+                              colher(
+                                  pagina(SITE + "/br/procurar?q=" + Uri.encode(q)),
+                                  q,
+                                  toky
+                              );
+                          } catch (Exception e) {
+                              falhas++;
+                          }
+                      }
+
+                      boolean siteFalhou = falhas > 0;
+
+                      for (String fonte : getSharedPreferences("fontes", 0)
+                          .getAll().keySet()) {
+                          try {
+                              for (JSONObject f : itens(baixar(fonte))) {
+                                  String n = f.optString("titulo");
+
+                                  if (parecido(q, n)) {
+                                      meus.put(n, f);
+                                      textos.add("Minha fonte: " + n);
+                                      alvos.add(n);
+                                  }
+                              }
+                          } catch (Exception ignored) {}
+                      }
+
+                      Matcher episodio = Pattern.compile(
+                          "(?i)(.+?)\\s+(?:temporada\\s*|t)(\\d+)\\s*(?:epis[oó]dio|ep|e)\\s*(\\d+)"
+                      ).matcher(q);
+
+                      if (episodio.matches()) {
+                          try {
+                              JSONObject serie = new JSONObject(
+                                  baixar("https://api.tvmaze.com/singlesearch/shows?q="
+                                      + Uri.encode(episodio.group(1)))
+                              );
+
+                              JSONObject ep = new JSONObject(
+                                  baixar("https://api.tvmaze.com/shows/"
+                                      + serie.getInt("id")
+                                      + "/episodebynumber?season="
+                                      + episodio.group(2)
+                                      + "&number=" + episodio.group(3))
+                              );
+
+                              String nome = serie.getString("name")
+                                  + " temporada " + episodio.group(2)
+                                  + " episódio " + episodio.group(3);
+
+                              textos.add("Série: " + nome + " - " + ep.getString("name"));
+                              alvos.add(nome);
+                          } catch (Exception ignored) {}
+                      } else {
+                          try {
+                              JSONArray r = new JSONArray(
+                                  baixar("https://api.tvmaze.com/search/shows?q="
+                                      + Uri.encode(q))
+                              );
+
+                              for (int i = 0; i < Math.min(r.length(), 5); i++) {
+                                  String n = r.getJSONObject(i)
+                                      .getJSONObject("show")
+                                      .getString("name");
+
+                                  textos.add("Série: " + n);
+                                  alvos.add(n);
+                              }
+                          } catch (Exception ignored) {}
+                      }
+
+                      runOnUiThread(() -> {
+                          if (atual != busca) return;
+
+                          boolean nasFontes = !meus.isEmpty();
+
+                          if (toky.isEmpty() && textos.isEmpty()) {
+                              status.setText("Nenhum resultado encontrado.");
+                          } else {
+                              status.setText("Escolha um resultado:");
+                          }
+
+                          if (siteFalhou) {
+                              status.append(" Algumas páginas não responderam.");
+                          }
+
+                          for (Map.Entry<String, String> x : toky.entrySet()) {
+                              nomes.add(x.getKey());
+                              diretos.add(x.getKey());
+
+                              lista.add(
+                                  (dosCanais ? "Canal preferido: " : "Tokyvideo: ")
+                                  + x.getValue()
+                              );
+                          }
+
+                          SharedPreferences historico = getPreferences(0);
+
+                          List<Integer> ordem = new ArrayList<>();
+
+                          for (int i = 0; i < alvos.size(); i++) {
+                              ordem.add(i);
+                          }
+
+                          ordem.sort((x, y) ->
+                              historico.getInt(alvos.get(y), 0)
+                              - historico.getInt(alvos.get(x), 0)
+                          );
+
+                          for (int i : ordem) {
+                              nomes.add(alvos.get(i));
+                              lista.add(textos.get(i));
+                          }
+
+                          nomes.add("canais:" + q);
+                          lista.add("Pesquisar somente nos canais preferidos");
+
+                          nomes.add("google:" + q);
+                          lista.add("Mais resultados no Google");
+
+                          if (!toky.isEmpty()) {
+                              if (dosCanais && toky.size() == 1 && !nasFontes) {
+                                  tocarPagina(toky.keySet().iterator().next());
+                              }
+                              return;
+                          }
+
+                          JSONObject exato = null;
+
+                          for (String n : meus.keySet()) {
+                              if (normalizar(n).equals(normalizar(q))) {
+                                  exato = meus.get(n);
+                                  break;
+                              }
+                          }
+
+                          if (exato != null) {
+                              alvoAtual = q;
+                              tocar(
+                                  exato.optString("video"),
+                                  exato.optString("legenda")
+                              );
+                          } else if (!nasFontes && textos.isEmpty()) {
+                              naoAchei(q);
+                          }
+                      });
+                  }).start();
+              }
+
+              @Override
+              public void onResume() {
+                  super.onResume();
+
+                  try {
+                      servidor = new ServerSocket(8080);
+
+                      String ip = null;
+
+                      for (NetworkInterface n :
+                          Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                          for (InetAddress a : Collections.list(n.getInetAddresses())) {
+                              if (a instanceof Inet4Address && a.isSiteLocalAddress()) {
+                                  ip = a.getHostAddress();
+                              }
+                          }
+                      }
+
+                      status.setText(
+                          aviso + (ip == null
+                              ? "Conecte a TV ao Wi-Fi."
+                              : "Busca por voz: http://" + ip + ":8080")
+                      );
+
+                      new Thread(() -> ouvir(servidor)).start();
+
+                  } catch (Exception e) {
+                      status.setText("Busca por voz indisponível.");
+                  }
+              }
+
+              @Override
+              public void onPause() {
+                  super.onPause();
+
+                  try {
+                      if (servidor != null) servidor.close();
+                  } catch (IOException ignored) {}
+              }
+
+              void ouvir(ServerSocket s) {
+                  while (!s.isClosed()) {
+                      try (Socket c = s.accept()) {
+                          c.setSoTimeout(3000);
+
+                          String linha = new BufferedReader(
+                              new InputStreamReader(c.getInputStream(), "UTF-8")
+                          ).readLine();
+
+                          if (linha != null && linha.startsWith("GET /?q=")) {
+                              String q = URLDecoder.decode(
+                                  linha.substring(8, linha.lastIndexOf(' ')),
+                                  "UTF-8"
+                              );
+
+                              runOnUiThread(() -> {
+                                  campo.setText(q);
+                                  buscar();
+                              });
+                          }
+
+                          String html =
+                              "<meta charset=utf-8>"
+                              + "<meta name=viewport content='width=device-width'>"
+                              + "<body style='background:#111;color:white;font-family:sans-serif;padding:20px'>"
+                              + "<h2>Busca TV</h2>"
+                              + "<form>"
+                              + "<input name=q placeholder='Buscar filme ou série' "
+                              + "style='font-size:22px;width:95%;padding:12px'>"
+                              + "<button style='font-size:22px;padding:12px'>Enviar para TV</button>"
+                              + "</form></body>";
+
+                          byte[] resposta = (
+                              "HTTP/1.1 200 OK\r\n"
+                              + "Content-Type: text/html; charset=utf-8\r\n"
+                              + "Connection: close\r\n\r\n"
+                              + html
+                          ).getBytes("UTF-8");
+
+                          c.getOutputStream().write(resposta);
+
+                      } catch (Exception ignored) {}
+                  }
+              }
+          }
+          EOF
+
+      - name: Compilar
+        run: gradle assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BuscaTV
+          path: app/build/outputs/apk/debug/app-debug.apk
